@@ -1,37 +1,61 @@
-import requests 
+import requests
+import multiprocessing
+import json 
 from bs4 import BeautifulSoup
-import pandas as pd 
+import fake_useragent
+# def get_js(sp):
+#     block = sp.find('div', id = 'javascript_check').find_all('span')[-1].text
+#     print(f'JS : {block}')
 
-# url = "https://books.toscrape.com/catalogue/category/books/travel_2/index.html"
-# travel_books = []
-# req = requests.get(url)
-# req.encoding = "utf-8"
+# def get_cookie(sp) :
+#     block = sp.find('div', id = 'cookie_check').find_all('span')[-1].text
+#     print(f'Cookie : {block}')
 
-# soup = BeautifulSoup(req.text, "html.parser")
-# books = soup.find_all("article" , class_="product_pod")
+# def get_user_agent (sp) :
+#     block = sp.find('div', id='user_agent').text
+#     print(block)
 
-# for book in books : 
-#     title = book.h3.a["title"]
-#     price = book.find("p", class_="price_color")
-#     rating = book.p["class"][-1]
-    
 
-#     travel_books.append({
-#         "Title" : title,
-#         "Price" : price.text,
-#         "Rating" : rating
-#     })
+# # def get_cookie(sp):
 
-# df = pd.DataFrame(travel_books)
+# def main():
+#     user = fake_useragent.FakeUserAgent().random
+#     headers= { 
+#         "User-Agent" : user,
+#     }
+#     with open ('config.json') as file : 
+#         config = json.load(file)
 
-# df.to_excel("travel_books.xlsx", index=False)
-# print("Saved")
+#     print(config)
 
-url = "https://books.toscrape.com/catalogue/category/books/mystery_3/index.html"
-req = requests.get(url)
-req.encoding = "utf-8" 
-soup = BeautifulSoup(req.text, "html.parser")
-print(f"----------------------------------\nTitle :{soup.title.text}\n----------------------------------")
+#     req = requests.get('https://browser-info.ru',headers=headers)
+#     soup = BeautifulSoup(req.text, 'lxml')
+#     print(soup)
+#     get_js(soup)
+#     get_cookie(soup)
+#     get_user_agent(soup)
 
-book = soup.find_all("article", class_= "product_pod")
-print(book)
+
+# if __name__  == '__main__' : 
+#     main()
+def handler(proxy):
+    url = "https://icanhazip.com/"
+    proxies = {
+        'http': f'http://{proxy}',
+        'https': f'http://{proxy}',
+    }
+    try:
+        responce = requests.get(url, proxies=proxies, timeout=2).text
+        print(f'IP: {responce}')
+    except:
+       return
+       
+
+# чистка прокси
+with open("proxy.txt") as file:
+    proxy_base = ''.join(file.readlines()).strip().split('\n')
+    print(proxy_base)
+
+if __name__ == '__main__':
+    with multiprocessing.Pool(multiprocessing.cpu_count()) as process:
+     process.map(handler, proxy_base)
